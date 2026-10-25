@@ -1,4 +1,4 @@
-`The server sends the page (`server/routes/pageRoutes.js`, `server/controllers/pageController.js`). It checks the same access-token cookie as the API, so the client never works out which page it should be on. Each page is its own `.html` and bundle (`client/src/js/pages/`), and the `.html` files are only sent through these routes, never as static files.
+The server sends the page (`server/routes/pageRoutes.js`, `server/controllers/pageController.js`). It checks the same access-token cookie as the API, so the client never works out which page it should be on. Each page is its own `.html` and bundle (`client/src/js/pages/`), and the `.html` files are only sent through these routes, never as static files.
 
 | Url | Page |
 | --- | --- |
@@ -43,4 +43,3 @@ Since [#181](https://github.com/Joeychez23/Chess/pull/181):
 - Coming Back to a page the browser kept in its back/forward cache puts the Loading button back, and a game page reloads, because its render loop had stopped.
 
 Home and the guest page also call `preloadImages()` as soon as they open, so the game's sprites are already in the browser cache. That only lasts once the S3 objects have a `Cache-Control` header; CloudFront's TTL is 0 and nothing sets one yet.
-`

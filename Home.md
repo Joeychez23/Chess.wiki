@@ -1,4 +1,4 @@
-`A chess game drawn entirely on an HTML5 canvas: sprite pieces with shadows and reflections on a wooden table, sliding move animations and move sounds. Play Stockfish at one of 8 levels, or invite a friend by email and play in real time.
+A chess game drawn entirely on an HTML5 canvas: sprite pieces with shadows and reflections on a wooden table, sliding move animations and move sounds. Play Stockfish at one of 8 levels, or invite a friend by email and play in real time.
 
 **Live:** [chess.aws-prac-route53.com](https://chess.aws-prac-route53.com/) · **Code:** [Joeychez23/Chess](https://github.com/Joeychez23/Chess) · **Engine:** [Joeychez23/Chess-Engine](https://github.com/Joeychez23/Chess-Engine)
 
@@ -29,4 +29,3 @@
 ## Built with
 
 Vanilla JavaScript, HTML5 Canvas, Webpack 5, Express 5, Socket.IO, [chess.js](https://github.com/jhlywa/chess.js) (rules and legal moves), [Stockfish](https://stockfishchess.org/) through the chess-engine-api service (with [js-chess-engine](https://github.com/josefjadrny/js-chess-engine) as the backup), Auth0, DynamoDB, CloudFront and S3, and Terraform.
-`

@@ -1,4 +1,4 @@
-`The AI's moves are picked on the server, so a player can't choose the AI's moves or change its level mid game. The levels and the engine call are in `server/utils/ai.js`.
+The AI's moves are picked on the server, so a player can't choose the AI's moves or change its level mid game. The levels and the engine call are in `server/utils/ai.js`.
 
 ## How an AI move happens
 
@@ -51,4 +51,3 @@ Stockfish is free software under the [GNU General Public License v3](https://git
 - **The EC2 instance's AMI has a Stockfish binary in it.** Keep it private. Sharing it distributes Stockfish, and then `Copying.txt` and a link to the `sf_19` source have to go with it.
 - **The local `stockfish/` folder** (the unmodified 17.1 source and the build used to measure the levels) is git-ignored. If you share it, keep its `Copying.txt` and source with it.
 - Running Stockfish in the browser (an analysis board, for example) would mean distributing it to every visitor. See [Analysis board](https://github.com/Joeychez23/Chess/issues/90).
-`

@@ -1,4 +1,4 @@
-`Everything in a game is drawn on one canvas by `renderCanvas()` in `client/src/js/gameplay/index.js` (about 3,500 lines). Every game function lives inside it and shares its state.
+Everything in a game is drawn on one canvas by `renderCanvas()` in `client/src/js/gameplay/index.js` (about 3,500 lines). Every game function lives inside it and shares its state.
 
 ## Startup
 
@@ -83,4 +83,3 @@ The squares are found from the size difference between `chess-board.png` and `ra
 | Input | `getCanvasPoint()`, `handleCanvasClick()`, `handleMouseMove()`, `handleMouseDown()`, `handleMouseUp()`, `handleTouchStart/Move/End/Cancel()`, `handleKeyPress()`, `unlockAudio()`, `handleWindowResize()` |
 | Menu and game over | `handleMenuBtn()`, `handleResume()`, `handleRestart()`, `handleFriendBtn()` (Forfeit and Rematch), `showGameOver()`, `handleHomepage()`, `handleExit()` |
 | Restart and Rematch | `loadNewBoard()`, `loadRematch()`, `getRestartPieces()`, `setRestartLoading()`, `startRestartSlide()`, `setSlidePiece()`, `drawRestartSlide()` |
-`

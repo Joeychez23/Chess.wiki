@@ -1,4 +1,4 @@
-`Auth0 only runs on the server. The browser never sees an Auth0 token or the client secret. The code is `server/controllers/authController.js`, `server/utils/auth0.js` and `server/middleware/auth.js`; the client side is `client/src/js/auth/index.js`.
+Auth0 only runs on the server. The browser never sees an Auth0 token or the client secret. The code is `server/controllers/authController.js`, `server/utils/auth0.js` and `server/middleware/auth.js`; the client side is `client/src/js/auth/index.js`.
 
 ## Routes
 
@@ -39,4 +39,3 @@ Friend games show each player's `screenname` from their Auth0 `user_metadata`. I
 ## Auth0 settings
 
 Add the callback url (`/api/auth/callback`) to **Allowed Callback URLs** and the site url to **Allowed Logout URLs**, for both localhost and the live domain. Both fields take comma-separated lists.
-`

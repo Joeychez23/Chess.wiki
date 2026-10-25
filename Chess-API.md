@@ -1,4 +1,4 @@
-`All game routes are under `/api/chess` (`server/routes/api/chessRoutes.js`, `server/controllers/chessController.js`). The client calls them from `client/src/js/gameplay/validate/index.js`.
+All game routes are under `/api/chess` (`server/routes/api/chessRoutes.js`, `server/controllers/chessController.js`). The client calls them from `client/src/js/gameplay/validate/index.js`.
 
 Responses keep the old chess lambda's body, `{ status, ..., message }`. A refused move or a missing game still comes back as HTTP 200 with `status: 500` in the body, so the client checks the body's `status`, not the HTTP code. See [[Auth]] for who the player is and the `401` / `403` rules.
 
@@ -53,4 +53,3 @@ The server checks the board after every move (`gameResult()` in `server/utils/va
 ## Start settings
 
 Every game saves `start_params` as JSON, `{ color: "random" | "w" | "b" }`: the player's pick in an AI game, the inviter's in a friend game. Restart and Rematch start the next game with them, and games from before `start_params` count as Random.
-`

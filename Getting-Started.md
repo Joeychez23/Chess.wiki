@@ -1,4 +1,4 @@
-`## Requirements
+## Requirements
 
 - Node 22 or newer (the server's `engines` setting)
 - An Auth0 tenant with a database connection and an app that can use the Management API (`read:users`)
@@ -81,4 +81,3 @@ An existing `game_id` is overwritten with a new board. Leave out `game_id` to ha
 ## Tests
 
 There are none yet. The server's `npm test` runs `node --test "test/*.test.js"`, but `server/test/` doesn't exist.
-`

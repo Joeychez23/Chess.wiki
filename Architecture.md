@@ -1,4 +1,4 @@
-`## Overview
+## Overview
 
 ```
 browser ──HTTPS──> nginx ──> chess server :8080 ──http://127.0.0.1:3001──> chess-engine-api ──> Stockfish 19
@@ -65,4 +65,3 @@ terraform/                           aws-enviroment (root) and modules: server, 
 ## History
 
 The server used to be two AWS Lambdas (auth and chess, in [Joeychez23/Lambdas](https://github.com/Joeychez23/Lambdas)), and the game ran in an iframe inside a "game center" page. PRs [#1](https://github.com/Joeychez23/Chess/pull/1) and [#2](https://github.com/Joeychez23/Chess/pull/2) moved both lambdas into Express, [#26](https://github.com/Joeychez23/Chess/pull/26) moved hosting to one EC2 instance, and [#43](https://github.com/Joeychez23/Chess/pull/43) replaced the iframe with server-picked pages.
-`

@@ -1,4 +1,4 @@
-`One EC2 instance runs the chess server and [chess-engine-api](https://github.com/Joeychez23/Chess-Engine) behind nginx. CloudFront serves the images and audio from S3, and DynamoDB holds the games. See [[Architecture]] for the diagram.
+One EC2 instance runs the chess server and [chess-engine-api](https://github.com/Joeychez23/Chess-Engine) behind nginx. CloudFront serves the images and audio from S3, and DynamoDB holds the games. See [[Architecture]] for the diagram.
 
 Deploy in this order:
 
@@ -121,4 +121,3 @@ journalctl -u chess -f
 - Changed `deploy/chess.service`? Copy it again and run `sudo systemctl daemon-reload` before the restart.
 - Changed `deploy/nginx.conf`? Copy it again and run `sudo nginx -t && sudo systemctl reload nginx`. certbot's HTTPS block lives in the copy in `/etc/nginx/sites-available/chess`, so copying over it removes HTTPS until you run certbot again.
 - Changed Terraform (for example the IAM policy)? Run `terraform plan` and `terraform apply` in `terraform/aws-enviroment`.
-`

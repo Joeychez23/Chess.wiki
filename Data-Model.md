@@ -1,4 +1,4 @@
-`Two DynamoDB tables in us-east-1, both made with Terraform (`terraform/modules/dynamodb`), provisioned at 5 reads and 5 writes a second, and protected with `prevent_destroy`. Every read and write is in `server/dynamoDB.js`.
+Two DynamoDB tables in us-east-1, both made with Terraform (`terraform/modules/dynamodb`), provisioned at 5 reads and 5 writes a second, and protected with `prevent_destroy`. Every read and write is in `server/dynamoDB.js`.
 
 Lists and objects are stored as JSON strings (type `S`) and parsed by the server.
 
@@ -64,4 +64,3 @@ AI games go straight into `open_games`. When Home loads, ids of games TTL has al
 ## Permissions
 
 The server's IAM role (`EC2_Chess_DynamoDB`, in `terraform/modules/server/main.tf`) is allowed `GetItem`, `PutItem`, `UpdateItem`, `BatchGetItem` and `DeleteItem` (for declined and cancelled invites) on the two tables, and nothing else. A feature that needs `Query` or an index has to add it there.
-`

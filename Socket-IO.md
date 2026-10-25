@@ -1,4 +1,4 @@
-``server/socket.js` runs Socket.IO on the same port as Express. Only signed-in players can connect: the handshake reads the same access-token cookie as the API. Guests only play the AI, so they never need a socket.
+`server/socket.js` runs Socket.IO on the same port as Express. Only signed-in players can connect: the handshake reads the same access-token cookie as the API. Guests only play the AI, so they never need a socket.
 
 ## Rooms
 
@@ -28,4 +28,3 @@ The server sends events with `emitToGame()` and `emitToPlayer()`; it never sends
 After a reconnect the client joins again and fetches the game once in case a move was missed. If the server turns the socket away because the access token expired, the client re-ups the session once and reconnects.
 
 Moves themselves still go over HTTP (`PUT /api/chess/game/:gameId`), so they're saved even when the opponent isn't connected. The socket only tells the other side to fetch the game.
-`
