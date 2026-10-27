@@ -5,6 +5,7 @@ The server sends the page (`server/routes/pageRoutes.js`, `server/controllers/pa
 | `/` | Signed in: `home.html`. Signed out: `guest.html`. The access cookie only lasts as long as the token (15 minutes), so the guest page re-ups the session first and goes Home if it can |
 | `/play/:gameId` | A signed-in player's game. Signed out, it goes through `/api/auth/resume` and comes back. A `PENDING` invite goes to `/`, since invites are answered on Home. Restart and Rematch swap the url to the new game's id |
 | `/play` | The guest's game. Signed-in players are sent Home |
+| `/settings` | Signed in: Username, Account, Default start settings and Delete my data. A player without a username lands here first |
 
 Anything else goes to `/`, and an unknown `/api` route gets a JSON `404`.
 
@@ -15,7 +16,9 @@ Four boxes (`client/home.html`, `client/src/js/pages/home/index.js`):
 - **Play the AI:** a level dropdown (8 levels with their approximate Elo) and a color dropdown (Random, White, Black). While you have an AI game open, it shows that game's board with **Continue current game**, and Play AI becomes **New game**, which forfeits the open game after a second press.
 - **Play a friend:** your friend's email and your color. While you have a friend game open, it shows its board with Continue current game, and sending or accepting an invite forfeits it after a second press.
 - **Invites:** invites you've received, with Accept and Decline, and the one you sent, with Cancel invite. Each shows your color ("You play black (random)").
-- **Your games:** your open games, e.g. "vs AI // Level 3 // You play white (random)". Finished games aren't listed (see the [Roadmap](Roadmap)).
+- **Your games:** your open games, e.g. "vs AI // Level 3 // You play white (random)".
+
+Under the welcome, Home shows your rating. Every box shows usernames, and a Start position box (a FEN) is on Play the AI and Play a friend.
 
 Home keeps its own Socket.IO connection (`watchGames()`) and redraws Play a friend, Invites and Your games whenever the server sends `games`. See [[Socket.IO|Socket-IO]].
 

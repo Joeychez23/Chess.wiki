@@ -1,4 +1,4 @@
-Everything in a game is drawn on one canvas by `renderCanvas()` in `client/src/js/gameplay/index.js` (about 3,500 lines). Every game function lives inside it and shares its state.
+Everything in a game is drawn on one canvas. `renderCanvas()` (`client/src/js/gameplay/index.js`) sets it up and runs the loop; since [#198](https://github.com/Joeychez23/Chess/issues/198) the rest is split into modules that share one `game` state object (`gameplay/state`).
 
 ## Startup
 
@@ -73,13 +73,15 @@ The squares are found from the size difference between `chess-board.png` and `ra
 
 ## Function guide
 
-| Area | Functions |
+| Module (`gameplay/`) | Functions |
 | --- | --- |
-| Images | `loadImage()`, `preloadImages()`, `imageProgress()` |
-| Loading a game | `startGame()`, `setInitialData()`, `handleInitialData()`, `refreshData()` |
-| Drawing | `renderLoop()`, `renderBoard()`, `renderPiecesToBoard()`, `drawSlideBox()`, `drawPieceBelow()`, `setTakenPieceArr()`, `renderTakenPieces()` |
-| Moves | `validateMove()`, `updateUserStateSlide()`, `updateOpponentStateSlide()`, `checkOpponentMove()` |
-| Facing and hops | `handleKnightDirectionW/B()`, `handleKnightHop()`, `handlePieceDirectionW/B()`, `handlePawnDirection()` |
-| Input | `getCanvasPoint()`, `handleCanvasClick()`, `handleMouseMove()`, `handleMouseDown()`, `handleMouseUp()`, `handleTouchStart/Move/End/Cancel()`, `handleKeyPress()`, `unlockAudio()`, `handleWindowResize()` |
-| Menu and game over | `handleMenuBtn()`, `handleResume()`, `handleRestart()`, `handleFriendBtn()` (Forfeit and Rematch), `showGameOver()`, `handleHomepage()`, `handleExit()` |
-| Restart and Rematch | `loadNewBoard()`, `loadRematch()`, `getRestartPieces()`, `setRestartLoading()`, `startRestartSlide()`, `setSlidePiece()`, `drawRestartSlide()` |
+| `index.js` | `renderCanvas()`, `startGame()`, `renderLoop()` |
+| `images` | `loadImage()`, `preloadImages()`, `imageProgress()` |
+| `layout` | `renderBoard()`, `renderCoffee()`, `handleWindowResize()` |
+| `draw` | `handleInitialData()`, `renderPiecesToBoard()`, `drawSlideBox()`, `setTakenPieceArr()`, `renderTakenPieces()`, `handleKnightDirectionW/B()`, `handlePieceDirectionW/B()`, `handlePawnDirection()` |
+| `animate` | `handleKnightHop()`, `getRestartPieces()`, `startRestartSlide()`, `setSlidePiece()`, `drawRestartSlide()` |
+| `moves` | `setInitialData()`, `validateMove()`, `updateUserStateSlide()`, `updateOpponentStateSlide()`, `checkOpponentMove()`, `refreshData()` |
+| `input` | `getCanvasPoint()`, `handleCanvasClick()`, mouse and touch handlers, `handleKeyPress()`, `unlockAudio()` |
+| `menu` | `handleMenuBtn()`, `handleResume()`, `handleRestart()`, `loadNewBoard()`, `handleFriendBtn()`, `showGameOver()`, `loadRematch()`, `handleHomepage()`, `handleExit()` |
+| `validate` | Every `/api/chess` and `/api/user` call |
+| `ai`, `user`, `utils` | `playAi()`, `playerMove()`, `setTiles()`, `countStartPieces()` |
