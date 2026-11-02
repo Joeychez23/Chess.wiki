@@ -2,8 +2,8 @@ Auth0 only runs on the chess server; the browser never sees an Auth0 token. Sess
 
 ## Signing in
 
-1. `GET /api/auth/login` sends the browser to Auth0 (`?returnTo=` comes back to that page).
-2. `GET /api/auth/callback`: the chess server trades the code for Auth0's `id_token` and finds the player (`getAuth0User`).
+1. The `/login` page posts the email and password to `POST /api/auth/login`. `GET /api/auth/login` only redirects to that page for old links, keeping `?returnTo=`.
+2. The chess server trades them for Auth0's `id_token` with the password grant, which starts no Auth0 session, and finds the player (`getAuth0User`).
 3. The data service checks the `id_token` against Auth0's saved keys (RS256, our tenant and app, at most 5 minutes old, used once), checks the user matches it, and signs the access and refresh tokens.
 4. The chess server sets them as httpOnly cookies.
 
@@ -11,7 +11,7 @@ Auth0 only runs on the chess server; the browser never sees an Auth0 token. Sess
 | --- | --- |
 | `POST /api/auth/refresh` | New tokens from the refresh cookie, while the session hasn't been ended |
 | `GET /api/auth/resume` | Where a signed-out game page goes: re-ups the session and comes back, or logs in |
-| `GET /api/auth/logout` | Ends the session on **every** device, then logs out of Auth0 |
+| `POST /api/auth/logout` | Ends the session on **every** device and clears our cookies |
 | `GET /api/user` | The signed-in user and their username, or `401` |
 
 ## Tokens

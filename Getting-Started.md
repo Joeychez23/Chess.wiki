@@ -16,7 +16,7 @@ cp server/.env.example server/.env && cp data-service/.env.example data-service/
 - **Session keys:** make a pair for your Mac only ([README → Making the session keys](https://github.com/Joeychez23/Chess#making-the-session-keys)).
 - **Auth0's keys:** `curl -s https://<tenant>/.well-known/jwks.json -o data-service/auth0-jwks.json`.
 - **`client/.env`:** `CHESS_ASSETS_URL=https://assets.chess.aws-prac-route53.com`, or `.` for local copies of the images and audio.
-- **Auth0 app:** add the callback url to Allowed Callback URLs and the site url to Allowed Logout URLs.
+- **Auth0 app:** enable the Password and Client Credentials grants.
 
 ## Run
 

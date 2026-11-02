@@ -6,6 +6,7 @@ The server sends the page (`server/routes/pageRoutes.js`, `server/controllers/pa
 | `/play/:gameId` | A signed-in player's game. Signed out, it goes through `/api/auth/resume` and comes back. A `PENDING` invite goes to `/`, since invites are answered on Home. Restart and Rematch swap the url to the new game's id |
 | `/play` | The guest's game. Signed-in players are sent Home |
 | `/settings` | Signed in: Username, Account, Default start settings and Delete my data. A player without a username lands here first |
+| `/login` | Signed out: email and password, with Create account and Forgot password? opening Universal Login. Signed in, it goes to `?returnTo=` or `/` |
 
 Anything else goes to `/`, and an unknown `/api` route gets a JSON `404`.
 
