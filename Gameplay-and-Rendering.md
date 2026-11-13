@@ -46,7 +46,7 @@ The server updates the facing lists on every move in `validateMove()` (`server/u
 
 - **Drag and drop**, or **click** a piece and then a square. Holding the mouse on a piece for more than 3 frames makes it a drag. Legal moves are highlighted.
 - **Touch:** a finger down is a hover plus a mouse-down, moving far enough makes it a drag, and lifting it is a mouse-up plus a click. Only the first finger counts. iOS only plays audio started by a tap, so the first tap plays the move sound muted once (`unlockAudio()`) so later AI and opponent moves can be heard.
-- **TV remote:** with `TV_DEV` on (`client/src/js/pages/play/index.js`), the arrow keys move a cursor over the board and the menu, and Enter picks up, drops and presses (`handleKeyPress()`).
+- **Remote-only mode:** with `REMOTE_ONLY` on (`client/src/js/pages/play/index.js`), the arrow keys move a cursor over the board and the menu, and Enter picks up, drops and presses (`handleKeyPress()`).
 - **Promotion:** when a pawn reaches the last rank, the taken-piece tray turns into a picker with one of each piece, and you click the one you want.
 
 Once you've played a move the board locks (`opposingMove`) until the server answers and the opponent has moved.
@@ -82,6 +82,6 @@ The squares are found from the size difference between `chess-board.png` and `ra
 | `animate` | `handleKnightHop()`, `getRestartPieces()`, `startRestartSlide()`, `setSlidePiece()`, `drawRestartSlide()` |
 | `moves` | `setInitialData()`, `validateMove()`, `updateUserStateSlide()`, `updateOpponentStateSlide()`, `checkOpponentMove()`, `refreshData()` |
 | `input` | `getCanvasPoint()`, `handleCanvasClick()`, mouse and touch handlers, `handleKeyPress()`, `unlockAudio()` |
-| `menu` | `handleMenuBtn()`, `handleResume()`, `handleRestart()`, `loadNewBoard()`, `handleFriendBtn()`, `showGameOver()`, `loadRematch()`, `handleHomepage()`, `handleExit()` |
+| `menu` | `openMenu()`, `closeMenu()`, `addMenuListeners()`, `handleResume()`, `handleRestart()`, `loadNewBoard()`, `handleFriendBtn()`, `showGameOver()`, `loadRematch()`, `handleLeave()`, `handleExit()` |
 | `validate` | Every `/api/chess` and `/api/user` call |
 | `ai`, `user`, `utils` | `playAi()`, `playerMove()`, `setTiles()`, `countStartPieces()` |

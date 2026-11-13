@@ -11,9 +11,10 @@ The server sends events with `emitToGame()` and `emitToPlayer()`; it never sends
 
 | Event | Direction | Data | Meaning |
 | --- | --- | --- | --- |
-| `join-game` | client → server | `gameId`, answered with `{ status, message, state, winner, reason }` | Join the game's room. The result lets a reconnecting client see a forfeit it missed |
+| `join-game` | client → server | `gameId`, answered with `{ status, message, state, winner, reason }` | Join the game's room. The result lets a reconnecting client see a forfeit or agreed draw it missed |
 | `move` | server → game room | `{ game_id, player_id }` | A move was saved. The other client fetches the game and animates `prev_move`; a client skips its own moves |
-| `game-over` | server → game room | `{ game_id, player_id, winner, reason }` | A player forfeited. The opponent's board opens the menu with Rematch |
+| `game-over` | server → game room | `{ game_id, player_id, winner, reason }` | A player forfeited or accepted a draw. The opponent's board opens the menu with Rematch |
+| `draw-offer` | server → game room | `{ game_id, player_id, state }` | A player offered a draw (`state: "offered"`, the opponent sees Accept / Decline) or declined one (`"declined"`) |
 | `rematch` | server → game room | `{ game_id, new_game_id }` | Both players asked for a rematch. Both boards load the new game in place |
 | `games` | server → player room | `{ game_id }` | An invite was sent, accepted, declined or cancelled, or a friend game moved, ended or rematched. Home redraws Play a friend, Invites and Your games |
 
@@ -22,7 +23,7 @@ The server sends events with `emitToGame()` and `emitToPlayer()`; it never sends
 `client/src/js/socket/index.js`:
 
 - `joinGame(gameId, playerId, handlers)`: `renderCanvas()` calls it for friend games (and again when a rematch loads). The handlers are `move` → `checkOpponentMove()`, `gameOver` → `showGameOver()` and `rematch` → `loadRematch()`.
-- `leaveGame()`: the game's Home button closes the socket.
+- `leaveGame()`: the game's Home and Settings links close the socket.
 - `watchGames(handler)`: Home's own socket for `games`.
 
 After a reconnect the client joins again and fetches the game once in case a move was missed. If the server turns the socket away because the access token expired, the client re-ups the session once and reconnects.

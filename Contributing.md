@@ -26,7 +26,7 @@ The template has a summary line, then `### Changes`, `### Commits` and `### How 
 - **Responses:** `/api/chess` keeps `{ status, ..., message }`.
 - **Sprites:** new ones go at the end of `SPRITES`.
 - **DynamoDB:** writes that could race use a condition. A new kind of call goes in the data service's IAM policy.
-- **Shared files:** `utils/validate.js`, `rating.js`, `username.js`, `signature.js` and `sessionKeys.js` must stay the same in `server/` and `data-service/` (a test checks).
+- **Shared files:** `utils/validate.js`, `rating.js`, `username.js`, `signature.js`, `sessionKeys.js` and `games.js` must stay the same in `server/` and `data-service/` (a test checks).
 - **chess.js:** `1.4.0` everywhere; change them together.
 
 ## Things to know

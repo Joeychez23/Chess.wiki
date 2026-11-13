@@ -12,12 +12,13 @@ Anything else goes to `/`, and an unknown `/api` route gets a JSON `404`.
 
 ## Home (signed in)
 
-Four boxes (`client/home.html`, `client/src/js/pages/home/index.js`):
+Six boxes (`client/home.html`, `client/src/js/pages/home/index.js`):
 
 - **Play the AI:** a level dropdown (8 levels with their approximate Elo) and a color dropdown (Random, White, Black). While you have an AI game open, it shows that game's board with **Continue current game**, and Play AI becomes **New game**, which forfeits the open game after a second press.
-- **Play a friend:** your friend's email and your color. While you have a friend game open, it shows its board with Continue current game, and sending or accepting an invite forfeits it after a second press.
+- **Play a friend:** your friend's username and your color. Typing a username lists the players it could be. While you have a friend game open, it shows its board with Continue current game, and sending or accepting an invite forfeits it after a second press.
 - **Invites:** invites you've received, with Accept and Decline, and the one you sent, with Cancel invite. Each shows your color ("You play black (random)").
 - **Your games:** your open games, e.g. "vs AI // Level 3 // You play white (random)".
+- **Finished games:** your last 20 finished games, newest first, with Won, Lost or Draw and the reason. Each opens the game's final board.
 
 Under the welcome, Home shows your rating. Every box shows usernames, and a Start position box (a FEN) is on Play the AI and Play a friend.
 
@@ -42,7 +43,7 @@ The three-line button in the top right opens and closes the menu on every page.
 
 Since [#181](https://github.com/Joeychez23/Chess/pull/181):
 
-- Every button into a game (Play AI, Accept, Continue current game, Your games) and the game's Home button say **Loading** and fill up as the game's images load, then go to the page. They go after 8 seconds anyway. Cmd- or ctrl-click still opens a new tab. The code is `startLoading()`, `goToPage()`, `stopLoading()` and `startGameLinks()` in `client/src/js/pages/utils/index.js`.
+- Every button into a game (Play AI, Accept, Continue current game, Your games) and the game's Home and Settings links say **Loading** and fill up as the game's images load, then go to the page. They go after 8 seconds anyway. Cmd- or ctrl-click still opens a new tab. The code is `startLoading()`, `goToPage()`, `stopLoading()` and `startGameLinks()` in `client/src/js/pages/utils/index.js`.
 - Each page starts hidden (`class="loadingPage"` on `<html>`) and fades in once it's drawn, using a cross-document view transition (`@view-transition`). Home and the guest page wait for their boxes and board pictures (`showPageWhenDrawn()`); the play page waits for the board. There's an 8-second fallback, and the table background shows from the first paint.
 - Coming Back to a page the browser kept in its back/forward cache puts the Loading button back, and a game page reloads, because its render loop had stopped.
 

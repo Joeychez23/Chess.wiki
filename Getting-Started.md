@@ -38,5 +38,5 @@ They need no AWS, Auth0 or `.env`, because each run makes its own keys. CI runs 
 ## Try it
 
 - Signed out at `/`: pick a level and play the AI as a guest.
-- Signed in: pick a username, invite a second account by email (a private window works), accept, and play in both windows.
-- TV remote mode: `TV_DEV = true` in `client/src/js/pages/play/index.js`.
+- Signed in: pick a username, invite a second account by username (a private window works), accept, and play in both windows.
+- Remote-only mode: `REMOTE_ONLY = true` in `client/src/js/pages/play/index.js`.

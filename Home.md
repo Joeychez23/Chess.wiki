@@ -1,4 +1,4 @@
-A chess game drawn entirely on an HTML5 canvas: sprite pieces with shadows and reflections on a wooden table, sliding move animations and move sounds. Play Stockfish at one of 8 levels, or invite a friend by email and play in real time.
+A chess game drawn entirely on an HTML5 canvas: sprite pieces with shadows and reflections on a wooden table, sliding move animations and move sounds. Play Stockfish at one of 8 levels, or invite a friend by username and play in real time.
 
 **Live:** [chess.aws-prac-route53.com](https://chess.aws-prac-route53.com/) · **Code:** [Joeychez23/Chess](https://github.com/Joeychez23/Chess) · **Engine:** [Joeychez23/Chess-Engine](https://github.com/Joeychez23/Chess-Engine)
 
@@ -7,10 +7,10 @@ A chess game drawn entirely on an HTML5 canvas: sprite pieces with shadows and r
 | | |
 | --- | --- |
 | **Play the AI** | Stockfish at 8 levels (about 750 to 3300 Elo). The server picks and saves the AI's moves, so the level can't change mid game and the browser can't move for the AI. Guests can play without an account. |
-| **Play a friend** | Invite a friend by email. They accept or decline on Home, and moves arrive live over Socket.IO. Friend games are saved, so either player can move, leave and come back. |
-| **Game over** | Checkmate, stalemate, insufficient material, the fifty-move rule, threefold repetition or a forfeit. Friend games end with Rematch; AI games restart with the same settings. |
+| **Play a friend** | Invite a friend by username. They accept or decline on Home, and moves arrive live over Socket.IO. Friend games are saved, so either player can move, leave and come back. |
+| **Game over** | Checkmate, stalemate, insufficient material, the fifty-move rule, threefold repetition, a forfeit or a draw by agreement. Friend games end with Rematch; AI games restart with the same settings. |
 | **Players** | Usernames, Elo ratings from friend games, a settings page, set positions (FEN), and Delete my data. |
-| **The board** | Pieces face the way they last moved, knights hop, and Restart and Rematch slide every piece back home. Drag and drop, click to move, touch, or a TV remote. |
+| **The board** | Pieces face the way they last moved, knights hop, and Restart and Rematch slide every piece back home. Drag and drop, click to move, touch, or a remote-only mode. |
 
 ## Pages
 
