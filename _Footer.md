@@ -1,1 +1,1 @@
-[Live site](https://chess.aws-prac-route53.com/) · [Repository](https://github.com/Joeychez23/Chess) · [Issues](https://github.com/Joeychez23/Chess/issues) · [Engine API](https://github.com/Joeychez23/Chess-Engine) · Written from `main` at 93e7b39 (2026-10-27)
+Written from `develop` at 233a536 (2026-12-01), v1.25.0.

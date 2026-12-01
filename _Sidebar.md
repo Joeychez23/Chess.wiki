@@ -7,6 +7,10 @@
 **How it works**
 - [[Pages and Navigation|Pages-and-Navigation]]
 - [[Gameplay and Rendering|Gameplay-and-Rendering]]
+- [[3D Board|3D-Board]]
+- [[Chess Cards|Chess-Cards]]
+- [[Social]]
+- [[Languages]]
 - [[AI and Stockfish|AI-and-Stockfish]]
 
 **Reference**

@@ -1,4 +1,4 @@
-## Overview
+## Processes
 
 ```
 browser ──HTTPS──> nginx ──> chess server :8080 ──> chess-engine-api :3001 ──> Stockfish 19
@@ -9,42 +9,49 @@ browser ──HTTPS──> nginx ──> chess server :8080 ──> chess-engine
    └──HTTPS──> CloudFront ──> S3 (images, audio)
 ```
 
-- **Chess-Stockfish** (public EC2): nginx, the chess server and the engine. It serves the pages and `/api` and `/socket.io`, and asks Auth0 to sign players in. It has no DynamoDB access and can't sign a session.
-- **Data service** (private EC2, no internet): the only code that reads or writes DynamoDB, and the only holder of the session key. Every request must be signed by the chess server.
+- **Client** (`client/`): vanilla JavaScript built by Webpack into `client/dist`. It draws the 2D canvas board or the 3D board (three.js).
+- **Chess server** (`server/`, public EC2 with nginx and the engine): Express and Socket.IO. It serves the pages, `/api` and `/socket.io`, asks Auth0 to sign players in, and sends notification email (SES) and browser push. It has no DynamoDB access and cannot sign a session.
+- **Data service** (`data-service/`, private EC2, no internet): the only code that reads or writes DynamoDB, and the only holder of the session private key. Every request must be signed by the chess server.
+- **chess-engine-api**: a separate project that runs Stockfish. The server asks it for the AI's moves ([[AI and Stockfish|AI-and-Stockfish]]).
 - **CloudFront + S3:** only the images and audio.
 
-Each move is checked by chess.js in the browser, by the chess server, and by the data service against the stored board. Everything pins `chess.js` `1.4.0`.
+Moves are checked by chess.js in the browser, by the chess server, and by the data service against the stored board. Everything pins `chess.js` `1.4.0`.
 
 ## How a game runs
 
 1. **Page:** the server picks the page from the session cookie ([[Pages and Navigation|Pages-and-Navigation]]).
-2. **Load:** `renderCanvas()` loads the sprites, then `GET /api/chess/game/:gameId`.
-3. **Render loop:** about 33 fps, drawing only when something changed ([[Gameplay and Rendering|Gameplay-and-Rendering]]).
+2. **Load:** the client loads the sprites, then `GET /api/chess/game/:gameId`.
+3. **Render loop:** it draws only when something changed ([[Gameplay and Rendering|Gameplay-and-Rendering]], [[3D Board|3D-Board]]).
 4. **Your move:** `PUT /api/chess/game/:gameId`. A refusal puts the board back.
-5. **AI move:** `POST /api/chess/game/:gameId/ai-move`. The server asks Stockfish and saves the move ([[AI and Stockfish|AI-and-Stockfish]]).
+5. **AI move:** `POST /api/chess/game/:gameId/ai-move`. The server asks the engine and saves the move.
 6. **Friend's move:** the server emits `move` and the other client fetches the game ([[Socket.IO|Socket-IO]]).
+7. **Chess Cards:** games run through the cards routes and `cards-engine/` ([[Chess Cards|Chess-Cards]]).
+
+## cards-engine
+
+`cards-engine/` is the rules of Chess Cards as plain CommonJS with no dependencies of its own: `board.js`, `movegen.js`, `rules.js`, `hand.js` (dealing and the hand), `statuses.js`, `duel.js`, `view.js` (what each player may see), `rng.js` (seeded dealing), `cards/` (each card) and `turn/` (the steps of a turn). The client and the server both load it, and `npm run test:client` tests it.
 
 ## Code map
 
 ```
 client/src/js/
-  pages/          home, guest, play, settings, plus utils (menu, board pictures, Loading buttons)
-  gameplay/       renderCanvas() split into modules: state, images, sprites, layout, draw,
-                  animate, input, moves, menu, validate (API calls), ai, user, utils
-  auth/, socket/  login/refresh calls; joinGame / watchGames
+  pages/         home, guest, join, live, login, play, profile, leaderboard, reports,
+                 settings, unsubscribe, legal, utils
+  gameplay/      the game screen: state, draw, three (3D board, room, monitor), cards,
+                 input, premove, moves, ai, bots, analysis, replay, chat, watch, menu, ...
+  i18n/          t(), tn(), tm() and es/ (the Spanish text)
+  auth/, socket/, notify/
+cards-engine/    the Chess Cards rules, shared by client and server
 server/
-  index.js, socket.js, config.js
-  dataClient.js   every game and player read or write, as a signed call to the data service
-  controllers/    page, auth, user, chess
-  middleware/     auth.js (checks session tokens with the public key), rateLimit.js
-  utils/          auth0, ai, validate, rating, username, signature, sessionKeys
+  index.js, socket.js, config.js, dataClient.js (signed calls to the data service)
+  controllers/   page, auth, user, profile, chess, cards, monitor, notify, admin
+  middleware/, routes/, utils/ (auth0, ai, bots, openings, pgn, chat filter, notify/ ...)
 data-service/
-  dynamoDB.js     every chess_db and user_db read and write
-  controllers/    game, user, session (login, refresh, logout)
-  middleware/     signature, player, fields
-  utils/          games, tokens (signs session and guest tokens), and copies of the server's shared utils
-deploy/           chess.service, data-service.service, nginx.conf
-terraform/        aws-enviroment plus modules: server, cloudfront, dynamodb, data_service
+  db/            DynamoDB access, split by topic (games, users, friends, invites, chat, ...)
+  controllers/   game, user, session, notify, report
+  middleware/, utils/
+deploy/          systemd units, nginx.conf, CloudWatch agent config
+terraform/       aws-enviroment plus modules: server, cloudfront, dynamodb, data_service, monitoring
 ```
 
 The full layout is in the [README](https://github.com/Joeychez23/Chess#project-layout).

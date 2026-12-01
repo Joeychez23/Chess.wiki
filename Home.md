@@ -1,32 +1,45 @@
-A chess game drawn entirely on an HTML5 canvas: sprite pieces with shadows and reflections on a wooden table, sliding move animations and move sounds. Play Stockfish at one of 8 levels, or invite a friend by username and play in real time.
+A chess site with two ways to play: classic chess, and Chess Cards, where each side holds a hand of cards that bend the rules. The board is drawn on an HTML5 canvas, or as a 3D board in a small library room with a CRT monitor. Play Stockfish at one of 27 levels, play a friend in real time, or watch other games. The site reads in English or Spanish.
 
 **Live:** [chess.aws-prac-route53.com](https://chess.aws-prac-route53.com/) · **Code:** [Joeychez23/Chess](https://github.com/Joeychez23/Chess) · **Engine:** [Joeychez23/Chess-Engine](https://github.com/Joeychez23/Chess-Engine)
 
 ## What it does
 
-| | |
-| --- | --- |
-| **Play the AI** | Stockfish at 8 levels (about 750 to 3300 Elo). The server picks and saves the AI's moves, so the level can't change mid game and the browser can't move for the AI. Guests can play without an account. |
-| **Play a friend** | Invite a friend by username. They accept or decline on Home, and moves arrive live over Socket.IO. Friend games are saved, so either player can move, leave and come back. |
-| **Game over** | Checkmate, stalemate, insufficient material, the fifty-move rule, threefold repetition, a forfeit or a draw by agreement. Friend games end with Rematch; AI games restart with the same settings. |
-| **Players** | Usernames, Elo ratings from friend games, a settings page, set positions (FEN), and Delete my data. |
-| **The board** | Pieces face the way they last moved, knights hop, and Restart and Rematch slide every piece back home. Drag and drop, click to move, touch, or a remote-only mode. |
+- **Play the AI:** 27 Stockfish levels plus named bots. The server picks and saves the AI's moves. Guests can play without an account.
+- **Play a friend:** invite by username or a challenge link. Moves arrive live over Socket.IO, and friend games are saved.
+- **Chess Cards:** a card game on the same board, run by `cards-engine/`.
+- **While you play:** takebacks, premoves, hints and an eval bar, draw offers, a move list, and replay and analysis of finished games.
+- **Watch and share:** spectate live games, open player profiles, and see the leaderboard.
+- **Social:** friends, in-game chat with mute, report and block, and email and browser push notifications.
+- **Views and languages:** 2D canvas or 3D board; English or Spanish.
 
 ## Pages
 
-- [[Getting Started|Getting-Started]]: install, the `.env` files, running it locally
-- [[Architecture]]: the two instances, how a game runs, and where the code lives
-- [[Pages and Navigation|Pages-and-Navigation]]: Home, the guest page, settings, the play page and the menu
+**Start**
+- [[Getting Started|Getting-Started]]: install, the `.env` files, running it locally, tests and lint
+- [[Architecture]]: the processes, how a game runs, and where the code lives
+
+**How it works**
+- [[Pages and Navigation|Pages-and-Navigation]]: every page, the menu and how the server picks a page
 - [[Gameplay and Rendering|Gameplay-and-Rendering]]: the canvas, sprites, animations and input
-- [[Auth]]: Auth0 sign-in and the session tokens the data service signs
-- [[Chess API|Chess-API]]: every `/api/chess` route
-- [[Socket.IO|Socket-IO]]: live moves, forfeits, rematches and Home updates
-- [[Data Model|Data-Model]]: what's stored in `chess_db` and `user_db`
-- [[AI and Stockfish|AI-and-Stockfish]]: the 8 levels, the engine and its license
-- [[Deployment]]: the order of a new setup, updating, and things to know
-- [[Roadmap]]: planned features and their difficulty scores
-- [[Contributing]]: branches, pull requests, issues and code style
+- [[3D Board|3D-Board]]: the 3D view, its controls, the library room and monitor
+- [[Chess Cards|Chess-Cards]]: the card game, its cards and the cards engine
+- [[Social]]: usernames, friends, profiles, spectating, chat and notifications
+- [[Languages]]: English and Spanish, and how the text is organised
+- [[AI and Stockfish|AI-and-Stockfish]]: the levels, the engine and its license
+
+**Reference**
+- [[Chess API|Chess-API]]: the `/api` routes
+- [[Socket.IO|Socket-IO]]: live events
+- [[Auth]]: Auth0 sign-in and the session tokens
+- [[Data Model|Data-Model]]: what is stored in DynamoDB
+
+**Running it**
+- [[Deployment]]: AWS setup, updating, and where the full guides are
+
+**Planning**
+- [[Roadmap]]: planned features
+- [[Contributing]]: branches, pull requests, CI and code style
 
 ## Built with
 
-Vanilla JavaScript, HTML5 Canvas, Webpack 5, Express 5, Socket.IO, [chess.js](https://github.com/jhlywa/chess.js), [Stockfish](https://stockfishchess.org/) through chess-engine-api (with [js-chess-engine](https://github.com/josefjadrny/js-chess-engine) as backup), Auth0, and on AWS: two EC2 instances (a private data service holds all DynamoDB access), CloudFront and S3, all in Terraform.
+Vanilla JavaScript, HTML5 Canvas, three.js, Webpack 5, Express 5, Socket.IO, [chess.js](https://github.com/jhlywa/chess.js), [Stockfish](https://stockfishchess.org/) through chess-engine-api, Auth0, and on AWS: two EC2 instances (a private data service holds all DynamoDB access), CloudFront, S3 and SES, all in Terraform.

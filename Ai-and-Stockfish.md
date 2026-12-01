@@ -1,34 +1,36 @@
-The AI's moves are picked on the server, so a player can't choose the AI's moves or change its level mid game. The levels and the engine call are in `server/utils/ai.js`.
+The AI's moves are picked on the server, so a player can't choose the AI's moves or change its level mid game. The levels and the engine calls are in `server/utils/ai.js`; each level's bot (name, bio, avatar, lines) is in `server/utils/bots.js`.
 
 ## How an AI move happens
 
 1. On the AI's turn the client asks `POST /api/chess/game/:gameId/ai-move` (`playAi()` in `client/src/js/gameplay/ai/index.js`).
-2. The server reads the game's `ai_level` and asks the engine API for a move (`aiMove()`). Levels 1 and 2 sometimes play a random legal move instead.
-3. The move is checked like any player's move, saved, and returned as `ai_move: { from, to, promotion }`. The client only animates it.
-4. Asking again after the AI has moved returns the saved move, so a reload or a repeated request never makes a second move.
+2. The server reads the game's `ai_level`, picks a move at that level (`aiMove()`), and saves it through the data service, which checks it like any player's move.
+3. The answer is the game plus `ai_move: { from, to, promotion }`. The client only animates it.
+4. One request at a time picks the AI's move for a game; later ones wait and get the same answer. Asking again after the AI has moved returns the saved move, so a reload or a repeated request never makes a second move. `/ai-move` is rate limited.
 
-If the engine is down or too slow (its time plus 5 seconds), js-chess-engine (level 1) plays the move on the server instead, and the log shows `STOCKFISH FAILED`. js-chess-engine always promotes to a queen.
+If the engine is down or too slow (its time plus 5 seconds), js-chess-engine plays the move on the server instead and the log shows `STOCKFISH FAILED`. js-chess-engine always promotes to a queen.
 
 ## Levels
 
-A new AI game saves its level as `ai_level`. It can't change until you start a new game from Home or the guest page (Restart keeps it). Games from before levels existed get the default, level 3.
+There are 27 levels, one every 100 Elo from 600 to 3200. A level is its Elo: `ai_level: 1300`. A new AI game saves its level, and it can't change until you start a new game from Home or the guest page (Restart keeps it). The default is 1300. A game or saved setting from the time of 8 levels (1 to 8) plays as the closest level now: 800, 1100, 1300, 1600, 1900, 2200, 2600 or 3200.
 
-| Level | Shown | Stockfish settings | Measured |
-| --- | --- | --- | --- |
-| 1 | ≈750 | Skill 0, and a random legal move 40% of the time | −619 vs. level 3, −301 vs. level 2 |
-| 2 | ≈1100 | Skill 0, and a random legal move 15% of the time | −241 vs. level 3 |
-| 3 | ≈1320 | `UCI_Elo` 1320, depth 1 | −305 vs. level 4 (Stockfish's ratings say −280) |
-| 4 | ≈1600 | `UCI_Elo` 1600, depth 3 | −228 vs. level 5 (−300) |
-| 5 | ≈1900 | `UCI_Elo` 1900, depth 4 | |
-| 6 | ≈2200 | `UCI_Elo` 2200, depth 6 | −413 vs. level 7 (−400) |
-| 7 | ≈2600 | `UCI_Elo` 2600, depth 8 | |
-| 8 | ≈3300 | Full strength, depth 20, 2 seconds | +137 vs. `UCI_Elo` 3190 (+16 =23 −1), played at depth 17, about what EC2 reaches in 2 seconds |
+Each level is a bot with a name, a short bio, an avatar and lines for the start, a capture, a check, a win and a loss (`GET /api/chess/levels`; the client picks the moment from the moves). Levels 600 to 3200 run from Pip, who "just learned how the knight moves", up to the full-strength engine.
 
-- **The ratings are Stockfish's.** `UCI_Elo` is anchored to the CCRL engine rating list, not chess.com or FIDE ratings, so the numbers are approximate. Levels 1, 2 and 8 have no Stockfish rating, so they were measured with games against the other levels.
-- **How they were measured:** a local Stockfish 17.1 build played the levels against each other through chess-engine-api: 200 games per pair (40 for level 8), 20 openings, each played with both colors.
-- **Stockfish 19:** the engine now runs Stockfish 19, and the table hasn't been re-measured. 19 keeps 17.1's `UCI_Elo` range (1320–3190) and picks skill-level moves at the same depth, so the settings work unchanged, but each level's Elo may have moved.
-- **Depth:** Stockfish picks a `UCI_Elo` or skill move at depth `1 + skill level`, so the search stops there instead of using the whole time limit. That saves CPU; only level 8 searches to depth 20.
-- **Before levels:** the old AI was full-strength Stockfish at depth 1, which measured about 1900, the same as level 5.
+| Levels | Shown | How they play |
+| --- | --- | --- |
+| 600 to 1200 | 600 to 1200 | **Overlooking moves.** Each legal move is seen with the level's `notice` chance (0.112 at 600 up to 0.263 at 1200; a capture, check or promotion is 3 times as likely to be seen). Stockfish plays the best of the moves it saw, at depth 1. If only one was seen it is played. Stockfish can't play below its lowest `UCI_Elo` (1320), so a weak level misses moves the way a learner does instead of playing random ones |
+| 1300 to 3100 | 1300 to 3100 | **Stockfish's `UCI_Elo`**, the one that measured at the level (`ENGINE_ELO`: level 1300 asks for 1320, 2000 for 2115, 3100 for 3190, Stockfish's highest). 1 second of thinking, 2 seconds from level 2400 up |
+| 3200 | 3200+ | Full strength, depth 20, 2 seconds |
+
+- **Depth:** Stockfish picks an Elo-limited move at depth `1 + skill level`, a whole number, so levels 100 apart often share a depth. The server asks for skill level + 0.5 and keeps the fraction as a chance: 2.4 is depth 3 for 40% of the moves and depth 2 for the rest. That evens out the steps and stops the search early.
+- **Measured on Stockfish 19** (`server/scripts/measureLevels.js`), with level 1300 fixed at 1320: 600 plays like 570, 700 like 673, 800 like 741, 900 like 891, 1000 like 1011, 1100 like 1073, 1200 like 1209, 1400 like 1398, 1500 like 1506, 1600 like 1602, 1700 like 1744, 1800 like 1838, 1900 like 1962, 2000 like 2032, 2100 like 2115, 2200 like 2200, 2300 like 2372, 2400 like 2489 and 2500 like 2588. One run moves a level by about 40. Levels 2600 to 3100 were not played; they follow the measured line.
+- **The ratings are Stockfish's.** `UCI_Elo` is anchored to the CCRL engine list, not chess.com or FIDE, so the numbers are approximate. At these depths 100 of `UCI_Elo` is worth about 65 from 1600 to 2600 and about 130 past it, which is why the upper levels use `ENGINE_ELO` and not their own number.
+
+## Other engine uses
+
+- **Hints and the evaluation bar.** `POST /api/chess/game/:gameId/analysis` asks for the best move and the evaluation of the game's saved board (the board comes from the game, never from the request). It works in AI games and finished games only: a hint in a friend game that is going is refused with `403`. Settings: depth 12, up to 800 ms. Answers are cached by FEN (up to 5000 positions), failures are not, and one request at a time runs per game. It has its own rate limit so hints can't stop the AI moving. The client is `client/src/js/gameplay/analysis/index.js`: the menu's Hint, the bar beside the board, and the eval channel on the 3D room's monitor. `eval` and `winChance` are from White's side. A checkmate or stalemate is answered without the engine.
+- **Draw offers.** In an AI game the engine judges a draw offer at depth 12 (1 second): the AI accepts when its win chance is 50% or less. If the engine can't answer it declines (`STOCKFISH FAILED, THE AI DECLINES THE DRAW`).
+- **Takebacks** in AI games take back your last move and the AI's reply and don't use the engine.
+- **Card Guy.** The bot in [[Chess-Cards]] uses the card game's `ai_level` (600 to 3200). It rebuilds a state from what it can see, scores each candidate action with the engine's evaluation of the board plus a card score (up to 24 boards per turn), and picks the best. The low levels overlook plain moves with the same `notice` chances, and every level under 2400 misjudges scores by some noise. Its moves among the plain ones are chosen at analysis strength (`bestOf`). If the engine is down it plays by its own static and card scores and logs `STOCKFISH FAILED` once a turn.
 
 ## The engine API
 
@@ -36,18 +38,18 @@ The engine is a separate service, [Joeychez23/Chess-Engine](https://github.com/J
 
 `POST /v1` takes `{ fen, depth, maxThinkingTime, skillLevel, elo, variants, searchmoves }` and answers `{ type: "bestmove", from, to, promotion, san, eval, centipawns, mate, winChance, depth, ... }`. Errors come back as `{ type: "info", text }`. `eval` and `winChance` are from White's side (the win chance uses Lichess's formula). `variants` above 1 returns the top lines (MultiPV). `GET /health` reports how many engines are idle.
 
-The chess server only uses the move today. The evaluation would power hints, an evaluation bar and game review (see the [[Roadmap]]).
+The chess server uses the move, and the evaluation for hints, the evaluation bar and the AI's answer to a draw offer.
 
 ## Limits on EC2
 
-- The instance runs 2 engines. A level 8 move takes about 2.3 seconds, and with more than 2 at once the extras wait (4 at once: two took 2.3 seconds, two took 4.4). Levels 1–7 answer in milliseconds.
-- The engine runs on the same instance as the chess server at a lower CPU priority (`Nice=10`), and the server calls it on `http://127.0.0.1:3001/v1`, so the engine's public nginx limit (5 requests a second per IP) doesn't apply to games.
+- The instance runs 2 engines. A 2 second level (2400 and up) takes about 2.3 seconds a move, and with more than 2 at once the extras wait. Levels under 2400 answer in well under a second.
+- The engine runs on the same instance as the chess server at a lower CPU priority (`Nice=10`), and the server calls it on `127.0.0.1` (`ENGINE_URL`), so the engine's public nginx limit doesn't apply to games.
 
 ## Stockfish license
 
 Stockfish is free software under the [GNU General Public License v3](https://github.com/official-stockfish/Stockfish/blob/sf_19/Copying.txt). Whenever it's distributed, the license and the full source (or a link to it) for that exact binary have to go with it, and changes to its source have to be released under GPL v3 too.
 
-- **This repo doesn't include or ship Stockfish.** The chess server asks chess-engine-api for moves, and the browser never downloads an engine. That service runs Stockfish built, unmodified, from the official `sf_19` source.
-- **The EC2 instance's AMI has a Stockfish binary in it.** Keep it private. Sharing it distributes Stockfish, and then `Copying.txt` and a link to the `sf_19` source have to go with it.
-- **The local `stockfish/` folder** (the unmodified 17.1 source and the build used to measure the levels) is git-ignored. If you share it, keep its `Copying.txt` and source with it.
-- Running Stockfish in the browser (an analysis board, for example) would mean distributing it to every visitor. See [Analysis board](https://github.com/Joeychez23/Chess/issues/90).
+- **This repo doesn't include or ship Stockfish.** The chess server asks chess-engine-api for moves, and the browser never downloads an engine. That service runs Stockfish built, unmodified, from the official [`sf_19` source](https://github.com/official-stockfish/Stockfish/tree/sf_19).
+- **The EC2 instance's AMI has a Stockfish binary in it.** Keep it private. Sharing it, or making it public, distributes Stockfish, and then `Copying.txt` and a link to the `sf_19` source have to go with it.
+- **A local Stockfish build** used to measure the levels is git-ignored and never committed. If you share it, or a binary built from it, keep its `Copying.txt` and source with it.
+- Running Stockfish in the browser (an analysis board, for example) would mean distributing it to every visitor.
