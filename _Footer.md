@@ -1,1 +1,1 @@
-Written from `develop` at 233a536 (2026-12-01), v1.25.0.
+Updated for v1.42.0 (2026-12-05).

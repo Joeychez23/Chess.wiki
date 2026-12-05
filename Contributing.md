@@ -41,5 +41,5 @@ When a PR merges into `develop`, the Version workflow bumps `package.json` and `
 - Only `data-service/` touches DynamoDB. Writes that could race use a condition; a new kind of call goes in the data service's IAM policy.
 - `utils/validate.js`, `rating.js`, `username.js`, `signature.js` and `sessionKeys.js` stay identical in `server/` and `data-service/` (a test checks).
 - `chess.js` is `1.4.0` everywhere; change them together.
-- Text: English in the HTML and scripts is the key. Use `t()`, `tn()` and `tm()` and add Spanish in `client/src/js/i18n/es/`; `npm run test:client` names any text without an entry ([[Languages]]).
+- Text: English in the HTML and scripts is the key. Use `t()`, `tn()` and `tm()` and add Spanish in `client/src/js/i18n/es/`; `npm run test:client` names any text without an entry ([[Languages]]). Spanish is switched off on the site for now, but the tests still run with it on, so new text still needs its Spanish.
 - Never commit a `.env`, a `*.pem` key or `auth0-jwks.json`.

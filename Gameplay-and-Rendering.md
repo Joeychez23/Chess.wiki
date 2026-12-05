@@ -1,6 +1,6 @@
-A game is drawn in one of two views: the 2D canvas (this page) or the 3D board ([[3D Board|3D-Board]]). `renderCanvas()` (`client/src/js/gameplay/index.js`) sets up the canvas and runs the loop; the rest is split into modules that share one `game` state object (`gameplay/state`). `gameplay/renderer` picks the view and keeps the 3D board in step with the game. The view is saved in localStorage (`VIEW`): 3D is the default, 2D on a phone or tablet.
+A game is drawn in one of two views: the 2D canvas (this page) or the 3D board ([[3D Board|3D-Board]]). `renderCanvas()` (`client/src/js/gameplay/index.js`) sets up the canvas and runs the loop; the rest is split into modules that share one `game` state object (`gameplay/state`). `gameplay/renderer` picks the view and keeps the 3D board in step with the game. The view is saved in localStorage (`VIEW`): a game starts in 2D until the player picks 3D, and a saved 3D stays 2D on a phone or tablet. The analysis board and the puzzles page are 2D only.
 
-[[Chess Cards|Chess-Cards]] games run through `gameplay/cards/` on the 3D board instead of the chess code below.
+[[Chess Cards|Chess-Cards]] games run through `gameplay/cards/` on the 3D board instead of the chess code below. The pieces, board, table and highlights follow the player's theme ([[Themes]]).
 
 ## Startup
 
@@ -53,11 +53,11 @@ The server keeps each piece's facing (`w_knight`, `b_knight`, `w_piece`, `b_piec
 - **Marks and arrows:** a right click on a square rings it, a right drag between squares draws an arrow, a left click clears them.
 - **Promotion:** when a pawn reaches the last rank, a taken-piece tray turns into a picker with the four pieces and you click the one you want. On the 3D board the room deals promotion cards instead.
 
-Once you've played a move the board locks until the server answers and the opponent has moved.
+Once you've played a move the board locks until the server answers and the opponent has moved. A piece you picked up by clicking while your own move was saving stays picked up when the save returns, so your next click queues the premove.
 
 ## Premoves
 
-On the opponent's turn, dropping a piece queues one premove (`gameplay/premove/`) instead of sending a move. A piece can be premoved to any square its shape reaches on an empty board, which includes a recapture onto a square your own piece stands on. When the opponent's move lands, the premove plays if it is legal in the new position and is dropped silently if it isn't. A left click clears it. Premoves are off in replays, spectator boards, Chess Cards games and while a new board loads.
+On the opponent's turn, dropping a piece queues one premove (`gameplay/premove/`) instead of sending a move. A piece can be premoved to any square its shape reaches on an empty board, which includes a recapture onto a square your own piece stands on. With a piece in hand, clicking another of your own pieces queues that recapture when the held piece can capture there and an opponent's piece attacks the square right now (a pawn's push and castling never count); any other click on your own piece switches the selection. The 3D board does not have the click yet. When the opponent's move lands, the premove plays if it is legal in the new position and is dropped silently if it isn't. A left click clears it. Premoves are off in replays, spectator boards, Chess Cards games and while a new board loads.
 
 ## Takebacks
 
@@ -79,16 +79,17 @@ Both ask the engine through `POST /api/chess/game/:gameId/analysis` (depth 12, a
 
 ## Move list, opening and captured pieces
 
-- **Move list:** a panel of numbered moves (`gameplay/movelist/`) next to the board, or under it when there is no room, scrolled to the newest move. It collapses, and has its own keyboard focus: Up, Down, Home and End move between rows. In friend games with chat, a second tab shows the chat (see [[Social]]). In a replay, the current move is highlighted and a click jumps to it.
+- **Side panel:** the Moves panel (`gameplay/movelist/`) sits left of the board, 340px wide, with numbered moves in 14px type, scrolled to the newest. When there is less than 260px free it moves into the board menu as its first tab. Its parts are split by thin lines, and the Opening explorer and Load FEN or PGN folds at its foot remember whether they were left open. It has its own keyboard focus: Up, Down, Home and End move between rows. In friend games with chat, the Moves and Chat tabs are its head (see [[Social]]). In a replay, the current move is highlighted and a click jumps to it. On the analysis board and the puzzles page the same panel holds the engine ([[Analysis and Review|Analysis-and-Review]]) or the puzzle ([[Puzzles]]).
 - **Opening name:** "B90 Sicilian Defense: Najdorf Variation" style, shown once a position matches the openings data.
 - **Taken pieces:** worked out from the move history, so a promoted piece counts as the piece it became. `renderTakenPieces()` draws them in trays beside the board, three to a row on wide screens, with a material count. On 3D they stand in piles on the desk.
 - **Download PGN** in the menu saves the game's moves.
 - **Time limit:** a friend game with days per move shows the time left on the move; running out ends the game with the reason `timeout`.
+- **Clocks:** a timed friend game draws both clocks over the board (`gameplay/clock/`), with tenths and a beep under ten seconds. See [[Play Online|Play-Online]].
 
 ## Replay and spectating
 
-- **Replay** (`/replay/:gameId`, `gameplay/replay/`): a finished game on a read-only board with a bar under it (first, back, forward, last). Left, Right, Home and End (A and D too) step through it, pieces slide forward and back, and the move list's rows jump. The replay works in 2D and 3D, and the eval bar shows on a finished game.
-- **Watching** (`/watch/:gameId`, `gameplay/watch/`): a read-only board from white's side that follows a friend game over the socket. One new move slides in, anything else is set at once, the result shows when it ends and a rematch moves the page to the new game. Players see "N watching".
+- **Replay** (`/replay/:gameId`, `gameplay/replay/`): a finished game on a read-only board with a bar under it (first, back, forward, last). Left, Right, Home and End (A and D too) step through it, pieces slide forward and back, and the move list's rows jump. The replay works in 2D and 3D, and the eval bar shows on a finished game. It links to the analysis board (Analyze) and holds the opening explorer and the game review, which comes up in 2D ([[Analysis and Review|Analysis-and-Review]]).
+- **Watching** (`/watch/:gameId`, `gameplay/watch/`): a read-only board from white's side that follows a friend game over the socket. One new move slides in, anything else is set at once, the result shows when it ends and a rematch moves the page to the new game. Players see "N watching". A timed game shows both clocks.
 
 ## Animations
 
@@ -103,6 +104,7 @@ Both ask the engine through `POST /api/chess/game/:gameId/analysis` (depth 12, a
 - **Wide landscape:** a large or medium board, with the taken pieces to its right.
 - **Small landscape and narrow screens:** the board is sized by the height or width, with the taken pieces above and below it.
 - **Portrait (phones):** the board fills the width, leaving room for the trays above and below.
+- **From 1000px wide:** the board moves right just far enough to leave the side panel its column, centred in the space beside it, and shrinks a little only when that space is narrower than the board. Under 1000px nothing changes. The squares, coordinates, trays and clicks move with it.
 
 The eval bar, move list and bot display are HTML over the canvas, placed by `renderBoard()`.
 
@@ -124,6 +126,8 @@ In an AI game a bot sits beside the board (`gameplay/bots/`): an avatar, a name 
 | `premove`, `movebox`, `movelist` | premoves, the typed move box, the move list |
 | `menu` | menu buttons, offers (`offers.js`), forfeit and rematch (`endGame.js`), game over |
 | `analysis`, `captures`, `replay`, `watch` | hint and eval bar, taken pieces, the replay viewer, the spectator board |
+| `freeboard`, `engine`, `explorer`, `review` | the analysis board and its panel, the browser Stockfish (UCI), the opening explorer, the game review |
+| `puzzle`, `clock`, `themes` | the puzzle board and rules, the chess clocks, the theme list and file paths |
 | `chat`, `status`, `bots` | the chat pane, the message area, the AI's bot |
 | `renderer`, `three`, `monitor`, `cards` | the 2D/3D switch, the 3D board, the monitor's game side, Chess Cards |
 | `validate` | every `/api/chess` and `/api/user` call |

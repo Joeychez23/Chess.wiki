@@ -2,7 +2,7 @@
 
 - Node 24 or newer (`.nvmrc` says 24; the `engines` field of `server/` and `data-service/` says `>=24`)
 - An Auth0 tenant (database connection, plus an app with the Management API scopes `read:users` and `delete:users`)
-- AWS credentials for the `chess_db` and `user_db` tables in us-west-2 (`aws configure`), used by the data service
+- AWS credentials for the DynamoDB tables in us-west-2 (`chess_db`, `user_db`, `report_db` and `puzzle_db`; `aws configure`), used by the data service
 
 ## Install and configure
 
@@ -27,6 +27,8 @@ Auth0 app: enable the Password and Client Credentials grants. Auth0's signing ke
 - `ADMIN_PLAYER_IDS`: who can open `/reports`.
 - `EMAIL_FROM`, `SES_REGION`, `NOTIFY_SECRET`: notification email and its unsubscribe links.
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: browser push (all three needed).
+- `LICHESS_TOKEN`: a Lichess personal token with no scopes. The opening explorer answers 503 without it ([[Analysis and Review|Analysis-and-Review]]).
+- `ANALYSIS_ISOLATED`: `true` lets the analysis board use the multi-threaded Stockfish. Off by default; see [[Analysis and Review|Analysis-and-Review]] before turning it on.
 - Optional: `CLIENT_URL`, `ENGINE_URL`, `DATA_SERVICE_URL`, `SESSION_PUBLIC_KEY_NEXT`. `CARDS_TEST_SEED` deals one known Chess Cards game on a dev server and is ignored in production.
 
 **`data-service/.env`**
@@ -34,7 +36,9 @@ Auth0 app: enable the Password and Client Credentials grants. Auth0's signing ke
 - `DATA_SERVICE_SECRET`, `AUTH0_ISSUER_BASE_URL_ORIGIN`, `AUTH0_CLIENT_ID`, `ADMIN_PLAYER_IDS`.
 - Optional: `DYNAMODB_REGION`, `AUTH0_JWKS_FILE`, `DATA_SERVICE_HOST`, `DATA_SERVICE_PORT`, and `DATA_SERVICE_SECRET_OLD`, `SESSION_PUBLIC_KEY_OLD` and `SESSION_PUBLIC_KEY_NEXT` while rotating secrets and keys.
 
-Email and push are off unless their variables are set; chat is off unless `CHAT_ENABLED=true`.
+Email and push are off unless their variables are set; chat is off unless `CHAT_ENABLED=true`; the opening explorer is off without `LICHESS_TOKEN`.
+
+Puzzles need `puzzle_db` filled once with `data-service/scripts/importPuzzles.js` ([[Puzzles]]).
 
 ## Run
 
@@ -57,5 +61,5 @@ The server and data service tests need no AWS, Auth0 or `.env`. CI runs all of t
 
 ## Try it
 
-- Signed out at `/`: pick a level and play the AI as a guest.
-- Signed in: pick a username, invite a second account (a private window works), accept, and play in both windows.
+- Signed out at `/`: pick a level and play the AI as a guest. `/analysis` and `/puzzles` also work without an account.
+- Signed in: pick a username, invite a second account (a private window works), accept, and play in both windows. Pick a clock on the invite to try [[Play Online|Play-Online]]'s timed games.

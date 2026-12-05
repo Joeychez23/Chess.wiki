@@ -7,6 +7,10 @@
 **How it works**
 - [[Pages and Navigation|Pages-and-Navigation]]
 - [[Gameplay and Rendering|Gameplay-and-Rendering]]
+- [[Play Online|Play-Online]]
+- [[Analysis and Review|Analysis-and-Review]]
+- [[Puzzles]]
+- [[Themes]]
 - [[3D Board|3D-Board]]
 - [[Chess Cards|Chess-Cards]]
 - [[Social]]

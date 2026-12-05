@@ -24,7 +24,7 @@ Players sign in on the site's own `/login` page, with Auth0's password grant. Th
 - **Refresh token** (`refresh_token` cookie): 7 days, only sent to `/api/auth`.
 - **Guest token** (`guest_game` cookie): 365 days, only sent to `/api/chess`. The data service signs it for the one game it just made the guest. The game itself expires 25 days after its last move.
 - **Keys:** ES256 (P-256). The data service has the private key (`SESSION_PRIVATE_KEY`); the chess server only has the public key (`SESSION_PUBLIC_KEY`), so it can check tokens but not make them. Only ES256 tokens from a known `kid` are accepted. A second key can be accepted while keys are changed.
-- **Session id:** both session tokens carry the `sid` on the player's `user_db` row. Logout and Delete my data clear it, so refreshes fail everywhere. An access token already issued lasts until it expires ([#277](https://github.com/Joeychez23/Chess/issues/277)).
+- **Session id:** both session tokens carry the `sid` on the player's `user_db` row. Logout and Delete my account clear it, so refreshes fail everywhere. An access token already issued lasts until it expires ([#277](https://github.com/Joeychez23/Chess/issues/277)).
 
 When a route answers `401`, the client refreshes once and retries. Socket.IO checks the same access cookie in its handshake (see [[Socket-IO]]).
 
@@ -43,6 +43,6 @@ The chess server also forwards who is asking: the player's access token (`X-Play
 ## Other protections
 
 - **CSRF:** writes to `/api` need our own page's `Origin`. See [[Chess-API]].
-- **Security headers:** a content security policy, no framing, `nosniff`, a referrer policy and HSTS in production (`middleware/securityHeaders.js`).
+- **Security headers:** a content security policy, no framing, `nosniff`, a referrer policy, `Cross-Origin-Opener-Policy: same-origin` and HSTS in production (`middleware/securityHeaders.js`). With `ANALYSIS_ISOLATED=true` the analysis page and the `/engine/` files also send `Cross-Origin-Embedder-Policy: require-corp`, which lets the browser run the multi-threaded engine.
 
 Key setup and changes: the [server README](https://github.com/Joeychez23/Chess/blob/main/server/README.md#auth), the [data service README](https://github.com/Joeychez23/Chess/blob/main/data-service/README.md) and [SECURITY.md](https://github.com/Joeychez23/Chess/blob/main/SECURITY.md).

@@ -1,9 +1,9 @@
-Chess Cards is a second game mode, labelled Experimental on Home. It is chess where a hand of cards decides which pieces you can move, and other cards bend the rules. You play Card Guy, a bot, on the 3D board ([[3D Board|3D-Board]]); there are no card games against friends yet. Everything about the mode is separate from normal chess: the rules live in `cards-engine/`, the routes in `server/controllers/cardsController.js`, and the client in `client/src/js/gameplay/cards/`.
+Chess Cards is a second game mode, on the Experimental page (`/experimental`), which the sidebar of every signed-in page links under More. It is chess where a hand of cards decides which pieces you can move, and other cards bend the rules. You play Card Guy, a bot, on the 3D board ([[3D Board|3D-Board]]); there are no card games against friends yet. Normal games start on the 2D board unless you picked 3D before, but a card game has no 2D table, so it always needs 3D. Everything about the mode is separate from normal chess: the rules live in `cards-engine/`, the routes in `server/controllers/cardsController.js`, and the client in `client/src/js/gameplay/cards/`.
 
 ## Starting a game
 
-- Home's Chess Cards box (signed in): pick Card Guy's level (the same levels as the AI) and your color (Random, White, Black or Alternate), then Start. A card game counts as your one open AI game: starting either kind forfeits the other after a second press.
-- It needs 3D. Where 3D isn't available the Start button is off with a note. The guest homepage shows the box with Start disabled.
+- The Chess Cards box on `/experimental` (signed in; signed out, the page goes through sign in and comes back): pick Card Guy's level (the same levels as the AI) and your color (Random, White, Black or Alternate), then Start. The box also shows the open card game with Continue current game. A card game counts as your one open AI game: starting either kind forfeits the other after a second press, and Home's Play the AI says so while a card game is open.
+- It needs 3D. Where 3D isn't available (no WebGL, or a phone or tablet) the Start button is off with a note. Guests do not see the box.
 - A card game's moves, hints, takebacks, draw offers, restart, rematch and PGN are not the chess routes; the server answers `400` "Use the Chess Cards routes" (see [[Chess API|Chess-API]]).
 
 ## The rules

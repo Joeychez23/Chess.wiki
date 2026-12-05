@@ -28,9 +28,16 @@ Each level is a bot with a name, a short bio, an avatar and lines for the start,
 ## Other engine uses
 
 - **Hints and the evaluation bar.** `POST /api/chess/game/:gameId/analysis` asks for the best move and the evaluation of the game's saved board (the board comes from the game, never from the request). It works in AI games and finished games only: a hint in a friend game that is going is refused with `403`. Settings: depth 12, up to 800 ms. Answers are cached by FEN (up to 5000 positions), failures are not, and one request at a time runs per game. It has its own rate limit so hints can't stop the AI moving. The client is `client/src/js/gameplay/analysis/index.js`: the menu's Hint, the bar beside the board, and the eval channel on the 3D room's monitor. `eval` and `winChance` are from White's side. A checkmate or stalemate is answered without the engine.
+- **Game review.** `POST /api/chess/game/:gameId/review` analyses every position of a finished game at the hint's depth 12. Reviews share one queue with one position at a time, so AI games always keep an engine: up to 20 games wait, one per player, a failed position is tried once more, and a failed review can be asked for again after 60 seconds. Labels and accuracy use the engine's win chance with Lichess's thresholds: 5 points lost is an inaccuracy, 10 a mistake, 15 a blunder. The review is saved once on the game. See [[Analysis-and-Review]].
 - **Draw offers.** In an AI game the engine judges a draw offer at depth 12 (1 second): the AI accepts when its win chance is 50% or less. If the engine can't answer it declines (`STOCKFISH FAILED, THE AI DECLINES THE DRAW`).
 - **Takebacks** in AI games take back your last move and the AI's reply and don't use the engine.
 - **Card Guy.** The bot in [[Chess-Cards]] uses the card game's `ai_level` (600 to 3200). It rebuilds a state from what it can see, scores each candidate action with the engine's evaluation of the board plus a card score (up to 24 boards per turn), and picks the best. The low levels overlook plain moves with the same `notice` chances, and every level under 2400 misjudges scores by some noise. Its moves among the plain ones are chosen at analysis strength (`bestOf`). If the engine is down it plays by its own static and card scores and logs `STOCKFISH FAILED` once a turn.
+
+## The analysis board's engine
+
+The `/analysis` page does not call the server's engine. It runs Stockfish 19 in the browser, in a Web Worker, from the npm package `stockfish` 19.0.1 (`client/src/js/gameplay/engine/`). The files are served unchanged from `/engine/`. A page that is cross-origin isolated runs the multi-threaded build, with one thread per core but one (up to 8). Any other page runs the single-threaded build. See [[Analysis-and-Review]] for the page, and the isolation switch (`ANALYSIS_ISOLATED`) in [[Auth]].
+
+The engine panel has a Max depth slider from 10 to 30 in steps of 1. It starts at 20 and the last pick is kept in the browser. Each position is searched to the depth picked, three lines at a time, and the depth line reads `Depth 14` while it searches. The number updates while dragging and the search restarts on release. A saved value from the old No limit setting loads as 30. Nothing from this page is sent to the server or saved.
 
 ## The engine API
 
@@ -49,7 +56,7 @@ The chess server uses the move, and the evaluation for hints, the evaluation bar
 
 Stockfish is free software under the [GNU General Public License v3](https://github.com/official-stockfish/Stockfish/blob/sf_19/Copying.txt). Whenever it's distributed, the license and the full source (or a link to it) for that exact binary have to go with it, and changes to its source have to be released under GPL v3 too.
 
-- **This repo doesn't include or ship Stockfish.** The chess server asks chess-engine-api for moves, and the browser never downloads an engine. That service runs Stockfish built, unmodified, from the official [`sf_19` source](https://github.com/official-stockfish/Stockfish/tree/sf_19).
+- **The analysis board ships Stockfish to the browser.** The site serves the unmodified build from the `stockfish` 19.0.1 npm package under `/engine/`, with the package's `Copying.txt` next to it. The `/licenses` page gives the GPL v3 text, links to the source (stockfish.js 19.0.1, built from the official [`sf_19` source](https://github.com/official-stockfish/Stockfish/tree/sf_19)) and says the rest of the site is separate code that only exchanges UCI text with it. The engine files are not committed to the repo; the client build copies them from `node_modules`.
+- **The game engine is separate.** The chess server asks chess-engine-api for moves. That service runs Stockfish built, unmodified, from the same `sf_19` source.
 - **The EC2 instance's AMI has a Stockfish binary in it.** Keep it private. Sharing it, or making it public, distributes Stockfish, and then `Copying.txt` and a link to the `sf_19` source have to go with it.
 - **A local Stockfish build** used to measure the levels is git-ignored and never committed. If you share it, or a binary built from it, keep its `Copying.txt` and source with it.
-- Running Stockfish in the browser (an analysis board, for example) would mean distributing it to every visitor.

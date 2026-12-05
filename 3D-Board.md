@@ -1,15 +1,16 @@
-The 3D view puts the game on a wooden board in a library room, drawn with three.js. It is the default view on a desktop browser, and the only view for [[Chess Cards|Chess-Cards]]. The code is in `client/src/js/gameplay/three/` and loads as its own webpack chunk (`three/load.js`) the first time 3D is turned on, so players who stay in 2D never download it. The 2D canvas is described in [[Gameplay and Rendering|Gameplay-and-Rendering]].
+The 3D view puts the game on a wooden board in a library room, drawn with three.js. It is a desktop view: a game opens in 2D until the player picks 3D, and the pick is kept. It is the only view for [[Chess Cards|Chess-Cards]]. The code is in `client/src/js/gameplay/three/` and loads as its own webpack chunk (`three/load.js`) the first time 3D is turned on, so players who stay in 2D never download it. The 2D canvas is described in [[Gameplay and Rendering|Gameplay-and-Rendering]].
 
 ## Turning it on and off
 
 - The menu's **View: 3D / 2D** button switches mid-game. The choice is saved in localStorage (`VIEW`).
 - **Not on touch screens yet.** A phone or tablet (a coarse pointer) and remote-only mode stay on 2D (`can3D()` in `gameplay/renderer/renderer.lifecycle.js`; the menu's button says "3D touch in progress..." or "3D remote in progress..."). A tablet whose keyboard is taken off while 3D is on drops to 2D by itself. A touch laptop with a mouse keeps 3D.
 - **Fallback to 2D.** With no WebGL (`hasWebGL()`), or a download or mount failure, the game says why in the message area and stays on 2D. If the browser loses the WebGL context, the board waits 3 seconds for it to return, then builds a new one; three losses within 2 minutes put the game back on 2D.
-- Chess Cards needs 3D: Home turns its Start button off where 3D isn't available.
+- Chess Cards needs 3D: the Experimental page turns its Start button off where 3D isn't available.
+- The analysis board and the puzzles page have no 3D board ([#568](https://github.com/Joeychez23/Chess/issues/568), [#609](https://github.com/Joeychez23/Chess/issues/609)).
 
 ## The board and pieces
 
-- The board, its frame, gold inlay and labels are built in code (`three/board/board.js`). Pieces are meshes from `pieces.glb` (`three/board/pieces.js`) with soft blob shadows. The 3D pieces match the 2D sprites' facing rules (knights face left or right, others face the way they last moved, pawns face the opponent).
+- The board, its frame, gold inlay and labels are built in code (`three/board/board.js`). The player's theme ([[Themes]]) picks the piece model and its six textures (all from one theme or all from Classic, never mixed), and the frame color. Pieces are meshes from `pieces.glb` (`three/board/pieces.js`) with soft blob shadows. The 3D pieces match the 2D sprites' facing rules (knights face left or right, others face the way they last moved, pawns face the opponent).
 - Moves slide and knights hop (`three/board/motion.js`), captured pieces stand in piles on the desk (`gameplay/captures`), and a promotion deals promotion cards.
 - Selective bloom (`three/bloom.js`) lights only Chess Cards' status effects.
 - Textures, `pieces.glb` and the room files are served from S3 and CloudFront under `images/3d/` and need CloudFront's CORS headers. They are not in the repo (see [[Getting Started|Getting-Started]]).
@@ -47,7 +48,7 @@ A CRT monitor on the desk is both the game's display and its menu in 3D. It is a
 - **Zoomed in** (Enter on its keyboard stop, a click on the glass, or the menu's Monitor item) the camera flies to the glass in 400 ms and the terminal takes the keys and the pointer. It then shows a desktop of windows you can move, resize, minimize and close: **Session** (a console), **Log** (every event, numbered), **Mail** (game events as mail, with Accept and Decline for a draw or takeback offer), **Systems** (meters, Sound, the evaluation graph and lamps), **Diagnostics**, **Theme** and **Administrative Control** (request a takeback, or resign on a second press).
 - **Console commands:** `help`, `board`, `move e2e4` (or just `e2e4`, `Nf3`), `moves`, `status`, `hint`, `takeback`, `draw`, `resign`, `init`, `flip`, `clock`, `whoami`, `clear`, `log`, `mail`, `systems` and `exit`. A watched game accepts none that play or end it.
 - **Keys while zoomed:** W, A, S, D or the arrows move the focus, Enter or Space presses, 1 to 4 open Session, Log, Mail and Systems, and Escape leaves. While typing in the console, Enter runs a line, Backspace erases, Up and Down (or Tab) move and Control + C cancels.
-- **Themes:** five colour themes (`slateamber` default, `base`, `paper`, `contrast`, `contrastgreen`), saved in localStorage (`MONITOR`). The windows and kept lines are saved as `MERIDIAN`.
+- **Monitor themes:** five colour themes (these are separate from the site [[Themes]]) (`slateamber` default, `base`, `paper`, `contrast`, `contrastgreen`), saved in localStorage (`MONITOR`). The windows and kept lines are saved as `MERIDIAN`.
 - While the room and monitor are up (and reduced motion is off), what the monitor shows (the move list, the opening, the opponent's name, the Hint, Takeback, Offer Draw and Eval Bar menu items) leaves the page. The lamps on the monitor's body show the move, check and draw state, and a keyboard tray slides out while you're at the glass.
 - A screen reader hears the monitor through `#monitorAnnouncement`, and its keyboard stop (`#monitorStop`) is the leftmost of Left and Right's stops.
 
