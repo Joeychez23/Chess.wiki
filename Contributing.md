@@ -6,7 +6,7 @@ The full guide is [CONTRIBUTING.md](https://github.com/Joeychez23/Chess/blob/mai
 2. Branch from `develop` as `issue-<n>-<keywords>`, for example `issue-252-session-keys`.
 3. One change per pull request. Open it into `develop`; `develop` goes into `main` once a group of issues is done.
 4. Update the folder's README in the same PR when you change a route, an event, a stored field or a deploy step.
-5. Label the PR `semver:major`, `semver:minor` or `semver:patch`.
+5. Bump the version in the PR (see Versioning).
 
 ## Pull requests
 
@@ -24,7 +24,7 @@ CodeQL (`codeql.yml`) scans the JavaScript on pull requests, pushes to `main` an
 
 ## Versioning
 
-When a PR merges into `develop`, the Version workflow bumps `package.json` and `package-lock.json` by the PR's label: major for breaking changes, minor for a new feature, patch for a fix or internal change. No label is a patch. A PR that changes the version itself is not bumped again.
+Each PR bumps the version itself: major for breaking changes, minor for a new feature, patch for a fix or internal change. Run `npm version <level> --no-git-tag-version` in the repo root so `package.json` and `package-lock.json` change together. Nothing bumps it on merge.
 
 ## Issues
 
